@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable&nbsp;— Exam Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+
+<div class="holes" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <p class="eyebrow">Study Planner</p>
+    <h1>Timetable</h1>
+    <p class="tagline">Tell it your exam, your syllabus and your day — it hands back an hour-by-hour plan, revision-first, burnout-checked.</p>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ===================== INTAKE FORM ===================== -->
+  <section id="intake" class="sheet">
+
+    <nav class="steps" id="stepNav">
+      <button class="step-tab is-active" data-step="1"><span>01</span>Dates</button>
+      <button class="step-tab" data-step="2"><span>02</span>Daily Routine</button>
+      <button class="step-tab" data-step="3"><span>03</span>Syllabus</button>
+      <button class="step-tab" data-step="4"><span>04</span>Review</button>
+    </nav>
+
+    <form id="plannerForm">
+
+      <!-- STEP 1 : DATES -->
+      <div class="step is-active" data-step="1">
+        <h2>When is this for</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Current date</span>
+            <input type="date" id="currentDate" required>
+          </label>
+          <label class="field">
+            <span>Exam date</span>
+            <input type="date" id="examDate" required>
+          </label>
+          <label class="field">
+            <span>Exam time <em>(optional)</em></span>
+            <input type="time" id="examTime">
+          </label>
+          <label class="field">
+            <span>Daily available study hours</span>
+            <input type="number" id="studyHours" min="1" max="16" step="0.5" placeholder="e.g. 5" required>
+          </label>
+        </div>
+        <div class="step-actions">
+          <span></span>
+          <button type="button" class="btn btn--primary next-step">Next: Daily Routine →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 : DAILY ROUTINE -->
+      <div class="step" data-step="2">
+        <h2>Your ordinary day</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Wake-up time</span>
+            <input type="time" id="wakeTime" required>
+          </label>
+          <label class="field">
+            <span>Sleep time</span>
+            <input type="time" id="sleepTime" required>
+          </label>
+        </div>
+
+        <div class="toggle-block">
+          <label class="check">
+            <input type="checkbox" id="hasCollege">
+            <span>College / school on weekdays</span>
+          </label>
+          <div class="grid-2 conditional" id="collegeFields" hidden>
+            <label class="field"><span>Starts</span><input type="time" id="collegeStart"></label>
+            <label class="field"><span>Ends</span><input type="time" id="collegeEnd"></label>
+          </div>
+        </div>
+
+        <div class="toggle-block">
+          <label class="check">
+            <input type="checkbox" id="hasCoaching">
+            <span>Coaching / tuition <em>(optional)</em></span>
+          </label>
+          <div class="grid-2 conditional" id="coachingFields" hidden>
+            <label class="field"><span>Starts</span><input type="time" id="coachingStart"></label>
+            <label class="field"><span>Ends</span><input type="time" id="coachingEnd"></label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Daily travel time <em>(optional, total both ways, minutes)</em></span>
+          <input type="number" id="travelTime" min="0" max="300" placeholder="e.g. 60">
+        </label>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn--ghost prev-step">← Back</button>
+          <button type="button" class="btn btn--primary next-step">Next: Syllabus →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 : SYLLABUS -->
+      <div class="step" data-step="3">
+        <h2>What you're studying</h2>
+        <p class="hint">Add every subject, then list its topics with a difficulty. Tick “weak” for anything you know is shaky — it jumps the queue.</p>
+
+        <div id="subjectsWrap"></div>
+
+        <button type="button" class="btn btn--dashed" id="addSubjectBtn">+ Add subject</button>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn--ghost prev-step">← Back</button>
+          <button type="button" class="btn btn--primary next-step">Next: Review →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 : REVIEW -->
+      <div class="step" data-step="4">
+        <h2>Double-check, then build it</h2>
+        <div id="reviewBox" class="review-box"></div>
+        <p class="hint" id="assumptionNote"></p>
+        <div class="step-actions">
+          <button type="button" class="btn btn--ghost prev-step">← Back</button>
+          <button type="submit" class="btn btn--primary btn--big" id="generateBtn">Build my timetable</button>
+        </div>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- ===================== OUTPUT ===================== -->
+  <section id="output" class="sheet" hidden>
+
+    <div class="output-toolbar">
+      <button type="button" class="btn btn--ghost" id="editBtn">← Edit inputs</button>
+      <button type="button" class="btn btn--outline" id="printBtn">Print / Save PDF</button>
+    </div>
+
+    <div id="summaryCards" class="summary-cards"></div>
+
+    <h2 class="section-title">Daily timetable</h2>
+    <div id="dayAccordion" class="day-accordion"></div>
+
+    <h2 class="section-title">Exam-day plan</h2>
+    <div id="examDayPlan" class="exam-day"></div>
+
+    <h2 class="section-title">Final report</h2>
+    <div id="finalReport" class="final-report"></div>
+
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Built for one exam, one syllabus, one realistic day — not a template.</p>
+</footer>
+
+<template id="subjectTpl">
+  <div class="subject-card">
+    <div class="subject-card__head">
+      <input type="text" class="subject-name" placeholder="Subject name, e.g. Physics" required>
+      <button type="button" class="icon-btn remove-subject" title="Remove subject" aria-label="Remove subject">✕</button>
+    </div>
+    <div class="topics"></div>
+    <button type="button" class="btn btn--dashed btn--small add-topic">+ Add topic</button>
+  </div>
+</template>
+
+<template id="topicTpl">
+  <div class="topic-row">
+    <input type="text" class="topic-name" placeholder="Topic name" required>
+    <select class="topic-difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <label class="check check--small">
+      <input type="checkbox" class="topic-weak">
+      <span>Weak</span>
+    </label>
+    <button type="button" class="icon-btn remove-topic" title="Remove topic" aria-label="Remove topic">✕</button>
+  </div>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
